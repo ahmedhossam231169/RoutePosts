@@ -1,75 +1,39 @@
-# React + TypeScript + Vite
+# RoutePosts
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small social app: post, like and comment, follow people, and browse a feed of what they
+post. React on Vite, talking to a REST API.
 
-Currently, two official plugins are available:
+**Live:** https://route-posts-iota.vercel.app
+**Demo login:** `ah7428839+demo@gmail.com` / `RouteDemo2026!`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+React 19 · TypeScript · Vite · Tailwind 4 · HeroUI + Gravity UI · axios ·
+React Hook Form + Zod · react-router
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it fits together
 
-## Expanding the ESLint configuration
+| Area | Where |
+| --- | --- |
+| HTTP | `src/services/` — one module per resource, all on one axios base URL |
+| Session | `src/components/context/authcontext.tsx` — token in `localStorage`, sent as a bearer header |
+| Guard | `src/lib/protactedRoutes/` — a signed-out visit lands on the sign-in screen |
+| Forms | `src/lib/schema/` — Zod schemas, one for sign-in and one for registration |
+| Screens | `src/pages/` — feed, community, sign in |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## The part that took the work
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Keeping one session honest across two layers. The token in `localStorage` drives the axios
+header, the route guard reads the same context, and the shell has to survive a reload
+without flashing the sign-in screen on the way. Likes and comments update per post instead
+of refetching the whole feed, so one tap doesn't re-render the page.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Run it
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+This is the front end only; the API lives in a separate service. The base URL is set in the
+service layer and points at the public demo API by default.
